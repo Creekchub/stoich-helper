@@ -31,6 +31,7 @@ class State:
     error: str #error message, not whether there is an error
     reac: str #current balanced reactant side
     produc: str #current balanced product side
+    errorcolor: str
     
 @route
 def index(state: State) -> Page:
@@ -49,12 +50,12 @@ def index(state: State) -> Page:
         change_text_size(change_color(Header("THE \u2728 STOICHIOMETER \u2728", style_text_align = "center"), "rgb(44, 40, 222)"), 22),
         "\n",
         Row(
-        Div("Reactant\n", TextBox("reactA"),),
-        Div("Reactant\n", TextBox("reactB"),),
-        Div("Product\n", TextBox("prodA"),),
-        Div("Product\n", TextBox("prodB"),),
-        state.error,
+        Div("Reactant\n", TextBox("reactA", default_value=state.react1),),
+        Div("Reactant\n", TextBox("reactB", default_value=state.react2),),
+        Div("Product\n", TextBox("prodA", default_value=state.prod1),),
+        Div("Product\n", TextBox("prodB", default_value=state.prod2),),
             ),
+        change_color(state.error, state.errorcolor),
         "\n",
         Button("Balance It", "balance"),
         "\n\n\n",
@@ -75,15 +76,17 @@ def balance(state, reactA, reactB, prodA, prodB) -> Page:
     Returns:
         index (Page): main page, no changes
     """
+    state.react1, state.react2, state.prod1, state.prod2 = reactA, reactB, prodA, prodB #so save() can reference them
+
+    state.errorcolor = "black"
     state.error = "No errors" #resets message incase user entered bad input previously
     try:
         balance_stoichiometry({prodA, prodB}, {reactA, reactB})
     except Exception: #catchall incase user input is bad or chempy misunderstands
         state.error = " Error: Enter valid chemical formula. Make sure only same elements exist on both sides."
+        state.errorcolor = "red"
         return index(state)
-        
-    state.react1, state.react2, state.prod1, state.prod2 = reactA, reactB, prodA, prodB #so save() can reference them
-    #balance logic before returning page with balanced equation
+            #balance logic before returning page with balanced equation
     produc, reac = balance_stoichiometry({prodA, prodB}, {reactA, reactB})   
     state.reac = reac
     state.produc = produc
@@ -102,7 +105,8 @@ def balance(state, reactA, reactB, prodA, prodB) -> Page:
             reaction_message = reaction_message + str(produc[key]) + makesubs(key) + " "
         else:
             reaction_message = reaction_message + makesubs(key) + " "
-        
+    
+    state.react1, state.react2, state.prod1, state.prod2 = "", "", "", "" #resets so user returns to blank textboxes
     return Page(state, [
         "Equation Solved\n",
         reaction_message,
@@ -168,4 +172,4 @@ def table(state: State) -> Page:
         ])
 
 
-start_server(State("Reactant", "Reactant", "Product", "Product", [], "No errors to display", None, None))
+start_server(State("CH4", "O2", "CO2", "H2O", [], "No errors to display", None, None, "black"))
