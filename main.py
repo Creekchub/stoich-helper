@@ -9,7 +9,7 @@ set_site_information(
     description="Help students who understand stoichiometry balance difficult or tedious reactions quickly.",
     sources="Shoutout drafter and chempy",
     planning=["selection.pdf", "design.pdf", "project_update.docx"],
-    links=["https://github.com/creekchub/stoich-helper"]
+    links=["https://github.com/creekchub/stoich-helper", "https://www.youtube.com/watch?v=m04y9hBDoL0"]
 )
 hide_debug_information()
 set_website_framed(False)
